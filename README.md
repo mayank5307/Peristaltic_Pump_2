@@ -18,12 +18,19 @@ Features:
 Components:
 
 Main controller- ESP32-S3 Board
+
 Motor controller- STM32 blue pill (STM32F103C8T6) 
+
 Motor- NEMA 23 stepper motor 
+
 Stepper driver- DM542 (set to 1/8 microstepping, 1600 steps/rev) 
+
 Pump head- YZ1515x peristaltic pump 
+
 Display- 16x2 I2C LCD (address 0x27) 
+
 Input- Acebott 4 button analog keypad module 
+
 Body- 3D-printed PLA body 
 
 Working:
