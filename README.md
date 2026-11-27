@@ -73,9 +73,9 @@ The ESP32 runs the menus, web server, and dosing logic. It sends short text comm
 ## Notes
 
 - Maximum speed is limited to 200 RPM in both firmwares.
-- The default calibration (1951 steps/mL) is a starting point. Calibrate for your tubing and liquid.
+- The default calibration (2050 steps/mL) is a starting point. Calibrate for your tubing and liquid.
 - OTA updates are not password-protected by default. Set a password in `setupOta()` if the pump is on a shared network.
 
 ## License
 
-Add your preferred license (e.g., MIT).
+License Holder- Candore Bioscience.
