@@ -10,8 +10,6 @@
 #include <math.h>
 #include "index_html.h"  // <-- External HTML Web UI
 
-// ---------------- Pin & LCD Definitions (ESP32-S3) ----------------
-// Connect ACEBOTT 4-Button Module: V -> 3.3V, G -> GND, S -> BTN_ADC_PIN (ESP32-S3 ADC1: GPIO 1..10)
 #define BTN_ADC_PIN 4
 
 #define STM_RX    18  // Connects to STM32 PA2
@@ -339,7 +337,7 @@ void startSingleBottleDose() {
 
 void startBatchDosing() {
   if (otaInProgress) return;
-  if (jobTotalBottles < 1) jobTotalBottles = 1;
+  if (jobTotalBottles < 1) jobTotalBottles = 10;
   currentBottle = 1;
   changeScreen(SCR_DOSE_ACTIVE, 0);
   startSingleBottleDose();
@@ -508,7 +506,7 @@ void renderLcd() {
 
 // ---------------- 4-Button Analog Decoding & Navigation ----------------
 ButtonId decodeAnalogButton(int adc) {
-  if (adc > 3750) return BTN_NONE;   // Idle (~4095 when unpressed)
+  if (adc > 3850) return BTN_NONE;   // Idle (~4095 when unpressed)
   if (adc < 400)  return BTN_DOWN;   // ~60   -> Down (Decrement)
   if (adc < 1600) return BTN_LEFT;   // ~800  -> Left (Back)
   if (adc < 2900) return BTN_UP;     // ~2400 -> Up (Increment)
@@ -517,10 +515,10 @@ ButtonId decodeAnalogButton(int adc) {
 
 int readAveragedAdc() {
   uint32_t sum = 0;
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 8; i++) {
     sum += analogRead(BTN_ADC_PIN);
   }
-  return (int)(sum / 4);
+  return (int)(sum / 8);
 }
 
 void adjustParameter(int8_t delta) {
@@ -994,10 +992,8 @@ void loop() {
   server.handleClient();
   uint32_t now = millis();
 
-  // 1. Poll ACEBOTT 4-Button Analog Module (S, V, G)
   pollAnalogButtons(now);
 
-  // 2. Parse STM32 Telemetry ("C,<steps>,<mode>" and "DONE,<steps>")
   while (Serial2.available()) {
     char c = Serial2.read();
     if (c == '\n' || c == '\r') {
@@ -1029,6 +1025,9 @@ void loop() {
   }
 
   // 3. Handle Inter-Bottle Pause Countdown in Batch Dosing Mode
+  // Re-read the clock: pauseStartMs may have been set above, AFTER the first "now",
+  // which would make (now - pauseStartMs) underflow and skip the pause.
+  now = millis();
   if (runState == STATE_DOSING_PAUSED) {
     uint32_t pauseMs = (uint32_t)(jobPauseSec * 1000.0f);
     if (now - pauseStartMs >= pauseMs) {
